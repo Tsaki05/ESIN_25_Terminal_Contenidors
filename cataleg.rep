@@ -1,0 +1,19 @@
+/*
+#include "ubicacio.hpp"
+
+Struct Value{
+  Ubicacio ubi;
+  nat mida;
+};
+*/
+
+Struct node{
+    string clau;
+    Valor val;
+    
+    node *seg;
+};
+
+node **cat;
+nat ocupats = 0;
+nat mida_taula;

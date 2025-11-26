@@ -17,7 +17,7 @@ contenidor& Contenidor::operator=(const contenidor &u){
   this->mat = u.mat;
   this->mida = u.mida;
   
-  return this;
+  return *this;
 }
 Contenidor::~contenidor() noexcept{}
 
