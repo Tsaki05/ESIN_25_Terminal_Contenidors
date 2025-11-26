@@ -1,13 +1,15 @@
-cataleg::explicit cataleg(nat numelems){
+template <typename Valor>
+cataleg<Valor>::cataleg(nat numelems){
     cat = new node* [numelems];
     mida_taula = numelems;
     
     for(int i=0; i < mida_taula; ++i){
-        cat[i] = nullptr
+        cat[i] = nullptr;
     }
 }
 
-cataleg::cataleg(const cataleg& c){
+template <typename Valor>
+cataleg<Valor>::cataleg(const cataleg& c){
     cat = new node* [c.mida_taula];
     mida_taula = c.mida_taula;
     ocupats = c.ocupats;
@@ -26,7 +28,7 @@ cataleg::cataleg(const cataleg& c){
         }
         cat[i] = aux;
         while(aux_c != nullptr){
-	aux2 = new node
+	aux2 = new node;
 	aux2->clau = aux_c->clau;
 	aux2->val = aux_c->val;
 	aux->seg = aux2;
@@ -34,13 +36,14 @@ cataleg::cataleg(const cataleg& c){
     }    
 }
 
-cataleg& cataleg::operator=(const cataleg& c){
+template <typename Valor>
+cataleg<Valor>& cataleg<Valor>::operator=(const cataleg& c){
     if (this != &c) {
         for(int i = 0; i < mida_taula; ++i) {
             node* act = cat[i];
             while (act != nullptr) {
-                node* aux = actual->seg;
-                delete actual;
+                node* aux = act->seg;
+                delete act;
                 act = aux;
             }
         }
@@ -65,7 +68,7 @@ cataleg& cataleg::operator=(const cataleg& c){
 	}
 	cat[i] = aux;
 	while(aux_c != nullptr){
-	    aux2 = new node
+	    aux2 = new node;
 	    aux2->clau = aux_c->clau;
 	    aux2->val = aux_c->val;
 	    aux->seg = aux2;
@@ -74,27 +77,114 @@ cataleg& cataleg::operator=(const cataleg& c){
     }
     return *this;
 }
-cataleg::~cataleg() noexcept{
+
+template <typename Valor>
+cataleg<Valor>::~cataleg() noexcept{
     for(int i = 0; i < mida_taula; ++i) {
         node* act = cat[i];
         while (act != nullptr) {
-	node* aux = actual->seg;
-	delete actual;
+	node* aux = act->seg;
+	delete act;
 	act = aux;
         }
     }
     delete[] cat;
 }
 
-void cataleg::assig(const string &k, const Valor &v);
+template <typename Valor>
+void cataleg<Valor>::assig(const string &k, const Valor &v){
+    if(k.length() == 0) throw error(ClauStringBuit);
+    nat pos = funcio_hash(k);
+    node* act = cat[pos];
+    node* ant = act;
+    node* post = act->seg;
+    while(act != nullptr and act->clau < k){
+        ant = act;
+        act = post;
+        if(post != nullptr) post = post->seg;
+    }
+    if(act->clau == k){
+        act->val = v;
+    } else {
+        if(ant == nullptr){
+	cat[pos] = new node;
+	cat[pos]->clau = k;
+	cat[pos]->val = v;
+	cat[pos]->seg = nullptr;
+        }
+        else if(act == post){
+	act = new node;
+	act->clau = k;
+	act->val = v;
+	act->seg = nullptr;
+	ant->seg = act;
+        }
+        ++ocupats;
+    }
+}
 
-void cataleg::elimina(const string &k);
+template <typename Valor>
+void cataleg<Valor>::elimina(const string &k){
+    if(k.length() == 0) throw error(ClauStringBuit);
+    nat pos = funcio_hash(k);
+    node* act = cat[pos];
+    node* ant = act;
+    node* post = act->seg;
+    while(act != nullptr and act->clau < k){
+        ant = act;
+        act = post;
+        if(post != nullptr) post = post->seg;
+    }
+    if(act == nullptr or act->clau != k) throw error(ClauInexistent);
+    
+    if(ant == act){
+        cat[pos] = post;
+        delete act;
+    }
+    else{
+        ant->seg = post;
+        delete act;
+    }
+    
+}
 
-bool cataleg::existeix(const string &k) const noexcept;
+template <typename Valor>
+bool cataleg<Valor>::existeix(const string &k) const noexcept{
+    if(k.length() == 0) throw error(ClauStringBuit);
+    nat pos = funcio_hash(k);
+    node* aux = cat[pos];
+    while(aux != nullptr and aux->clau < k){
+        aux = aux->seg;
+    }
+    if(aux == nullptr or aux->clau != k) return false;
+    return true;
+}
 
-Valor cataleg::operator[](const string &k) const;
+template <typename Valor>
+Valor cataleg<Valor>::operator[](const string &k) const{
+    if(k.length() == 0) throw error(ClauStringBuit);
+    nat pos = funcio_hash(k);
+    node* aux = cat[pos];
+    while(aux != nullptr and aux->clau < k){
+        aux = aux->seg;
+    }
+    if(aux == nullptr or aux->clau != k) throw error(ClauInexistent);
+    return aux->val;
+}
 
-nat cataleg::quants() const noexcept;
+template <typename Valor>
+nat cataleg<Valor>::quants() const noexcept{
+    return ocupats;
+}
 
-static constexpr int ClauStringBuit = 30;
-static constexpr int ClauInexistent = 31;
+template <typename Valor>
+nat cataleg<Valor>::funcio_hash(const string& clau){
+    nat num = 0;
+    int i=1;
+    for(char c:clau){
+        num += int(c)*i;
+        ++i;
+    }
+    return num%mida_taula;
+}
+

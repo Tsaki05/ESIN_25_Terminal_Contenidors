@@ -7,7 +7,7 @@ Struct Value{
 };
 */
 
-Struct node{
+struct node{
     string clau;
     Valor val;
     
@@ -17,3 +17,5 @@ Struct node{
 node **cat;
 nat ocupats = 0;
 nat mida_taula;
+
+nat funcio_hash(const string& clau);
