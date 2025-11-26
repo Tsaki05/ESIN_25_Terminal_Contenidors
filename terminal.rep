@@ -1,0 +1,17 @@
+struct Valor{
+    ubicacio ubi;
+    nat mida;
+}
+
+const nat fils;
+nat plac;
+nat alt;
+estrategia est;
+
+nat ops_grua = 0;
+
+cataleg<Valor> cat(fils*plac*alt + 10); //mida maxima del cataleg tot magatzem ple i 10 contenidors al area d'espera
+
+contenidor ***magatzem;
+
+list<contenidor> area_espera;
