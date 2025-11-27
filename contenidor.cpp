@@ -1,6 +1,6 @@
 #include "contenidor.hpp"
 
-Contenidor::contenidor(const string &m, nat l){
+contenidor::contenidor(const string &m, nat l){
   if(m.lenght() == 0) throw error(MatriculaIncorrecta);
   for(char c:m) if((c < 'A' or c > 'Z') or (c < '0' or c > '9')) throw error(MatriculaIncorrecta);
   if(l != 10 and l != 20 and l != 30) throw error(LongitudIncorrecta);
@@ -8,7 +8,7 @@ Contenidor::contenidor(const string &m, nat l){
   mida = l;
 }
 
-Contenidor::contenidor(const contenidor &u){
+contenidor::contenidor(const contenidor &u){
   this->mat = u.mat;
   this->mida = u.mida;
 }
@@ -19,7 +19,7 @@ contenidor& Contenidor::operator=(const contenidor &u){
   
   return *this;
 }
-Contenidor::~contenidor() noexcept{}
+contenidor::~contenidor() noexcept{}
 
 
 
