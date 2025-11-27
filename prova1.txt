@@ -1,0 +1,11 @@
+i A 30
+i B 20
+i C 30
+i D 10
+i E 10
+i F 30
+i G 10
+i H 20
+m   
+r A
+m

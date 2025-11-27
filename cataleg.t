@@ -130,22 +130,21 @@ void cataleg<Valor>::elimina(const string &k){
     nat pos = funcio_hash(k);
     node* act = cat[pos];
     node* ant = act;
-    node* post = act->seg;
+    node* post = act;
+    if(post != nullptr) post = post->seg; 
     while(act != nullptr and act->clau < k){
         ant = act;
         act = post;
         if(post != nullptr) post = post->seg;
-    }
-    if(act == nullptr or act->clau != k) throw error(ClauInexistent);
-    
+    }std::cout << "antes\n";
+    if(act == nullptr or act->clau != k) throw error(ClauInexistent);std::cout << "despues\n";
     if(ant == act){
         cat[pos] = post;
-        delete act;
     }
     else{
         ant->seg = post;
-        delete act;
-    }
+    }    
+    delete act;
     
 }
 

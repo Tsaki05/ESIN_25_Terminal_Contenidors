@@ -2,18 +2,37 @@
 #include "terminal.hpp"
 using namespace std;
 
+
+void mostrar_terminal(const terminal& t){
+  int fils = t.num_fileres(), placs = t.num_places(), pis = t.num_pisos();
+  for(int i=0; i < fils; ++i){
+    for(int l=pis-1; l >= 0; --l){
+      cout << "Pis: " << l << " ";
+      for(int j=0; j < placs; ++j){
+        string m;
+        t.contenidor_ocupa(ubicacio(i,j,l), m);
+        cout << " " << m;
+      }
+      cout << endl;
+    }
+    cout << endl << endl;
+  }
+}
+
+
+
 int main() {
     string inst;
     cout << "instruccio: ";
     try {
     terminal::estrategia e = terminal::estrategia::FIRST_FIT;
-    terminal t(2, 5, 3, e);
+    terminal t(1, 6, 3, e);
     while (cin >> inst) {
         
             
             
 
-            if (inst == "a") {
+            if (inst == "i") {
                 string m;
                 int mida;
                 cout << "inrodueix matricula: ";
@@ -27,14 +46,14 @@ int main() {
                 ubicacio u = t.on(m);
                 cout << "ubicació: (" << u.filera() << ", " << u.placa() << ", " << u.pis() << ")" << endl;
             }
-            else if (inst == "e") {
+            else if (inst == "r") {
                 cout << "Matricula a eliminar: ";
                 string m;
                 cin >> m;
                 t.retira_contenidor(m);
                 cout << "Contenidor retirat" << endl;
             }
-            else if (inst == "m") {
+            else if (inst == "c") {
                 string m;
                 cout << "introduce matricula: ";
                 cin >> m;
@@ -57,7 +76,25 @@ int main() {
             else if(inst == "fr"){
               cout << "Fragmentació: " << t.fragmentacio() << endl;
             }
-            cout << "instruccio: ";
+            else if(inst == "ae"){
+              list<string> a_esp;
+              t.area_espera(a_esp); 
+              cout << "Area espera: [";
+              auto it = a_esp.begin();
+              if(it != a_esp.end()){
+                cout << *it;
+                ++it;
+              }
+              for(; it != a_esp.end();++it){
+                cout << ", " << *it;
+              }
+              cout << "]" << endl;
+            }
+            else if(inst == "m"){
+              cout << endl;
+              mostrar_terminal(t);
+            }
+            cout << "\ninstruccio: ";
     }
     
     } catch (const error& e) {
