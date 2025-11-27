@@ -1,47 +1,30 @@
 #include "terminal.hpp"
 
-terminal::terminal(nat n, nat m, nat h, estrategia st){
+terminal::terminal(nat n, nat m, nat h, estrategia st): fils(n), plac(m), alt(h), est(st), ops_gru(0), cat(n * m * h + 10){
   if(n == 0) throw error(NumFileresIncorr);
   if(m == 0) throw error(NumPlacesIncorr);
-  if(h == 0 or h > HMAX) throw error(AlcadaMaxIncorr);
-  if(st != estrategia::FIRST_FIT or st != estrategia::LLIURE) throw error(EstrategiaIncorr);
-  fils = n;
-  plac = m;
-  alt = h;
-  est = st;
-  cat(fils*plac*alt + 10);
-  
-  ops_gru = 0;
-  magatzem = new contenidor[fils];
-  for(int i=0; i < fils; ++i){
-    magatzem[i] = new contenidor[plac];
-    for(int j=0; j < plac; ++j){
-      magatzem[i][j] = new contenidor[alt];
-      for(int l=0; l < alt; ++l){
+  if(h == 0 or h > terminal::HMAX) throw error(AlcadaMaxIncorr);
+  if(st != estrategia::FIRST_FIT and st != estrategia::LLIURE) throw error(EstrategiaIncorr);
+ 
+  magatzem = new contenidor***[fils];
+  for(unsigned int i=0; i < fils; ++i){
+    magatzem[i] = new contenidor**[plac];
+    for(unsigned int j=0; j < plac; ++j){
+      magatzem[i][j] = new contenidor*[alt];
+      for(unsigned int l=0; l < alt; ++l){
         magatzem[i][j][l] = nullptr;
       }
     }
   }
 }
 
-terminal::terminal(const terminal& b){
-  if(this != &b){
-    fils = b.fils;
-    plac = b.plac;
-    alt = b.alt;
-    est = b.est;
-    
-    ops_gru = b.ops_gru;
-    
-    cat = b.cat;
-    area_espera = b.area_espera
-    
-    magatzem = new contenidor[fils];
-    for(int i=0; i < fils; ++i){
-      magatzem[i] = new contenidor[plac];
-      for(int j=0; j < plac; ++j){
-        magatzem[i][j] = new contenidor[alt];
-        for(int l=0; l < alt; ++l){
+terminal::terminal(const terminal& b): fils(b.fils), plac(b.plac), alt(b.alt), est(b.est), ops_gru(b.ops_gru), cat(b.cat), area_esp(b.area_esp){
+    magatzem = new contenidor***[fils];
+    for(unsigned int i=0; i < fils; ++i){
+      magatzem[i] = new contenidor**[plac];
+      for(unsigned int j=0; j < plac; ++j){
+        magatzem[i][j] = new contenidor*[alt];
+        for(unsigned int l=0; l < alt; ++l){
           if(b.magatzem[i][j][l] == nullptr) magatzem[i][j][l] = nullptr;
           else{
             magatzem[i][j][l] = new contenidor(*b.magatzem[i][j][l]);
@@ -49,14 +32,14 @@ terminal::terminal(const terminal& b){
         }
       }
     }
-  }
+  
 }
 
 terminal& terminal::operator=(const terminal& b){
    if(this != &b){
-    for(int i=0; i < fils; ++i){
-      for(int j=0; j < plac; ++j){
-        for(int l=0; l < alt; ++l){
+    for(unsigned int i=0; i < fils; ++i){
+      for(unsigned int j=0; j < plac; ++j){
+        for(unsigned int l=0; l < alt; ++l){
           delete magatzem[i][j][l];
         }
         delete[] magatzem[i][j];
@@ -73,14 +56,14 @@ terminal& terminal::operator=(const terminal& b){
     ops_gru = b.ops_gru;
     
     cat = b.cat;
-    area_espera = b.area_espera
+    area_esp = b.area_esp;
     
-    magatzem = new contenidor[fils];
-    for(int i=0; i < fils; ++i){
-      magatzem[i] = new contenidor[plac];
-      for(int j=0; j < plac; ++j){
-        magatzem[i][j] = new contenidor[alt];
-        for(int l=0; l < alt; ++l){
+    magatzem = new contenidor***[fils];
+    for(unsigned int i=0; i < fils; ++i){
+      magatzem[i] = new contenidor**[plac];
+      for(unsigned int j=0; j < plac; ++j){
+        magatzem[i][j] = new contenidor*[alt];
+        for(unsigned int l=0; l < alt; ++l){
           if(b.magatzem[i][j][l] == nullptr) magatzem[i][j][l] = nullptr;
           else{
             magatzem[i][j][l] = new contenidor(*b.magatzem[i][j][l]);
@@ -93,9 +76,9 @@ terminal& terminal::operator=(const terminal& b){
 }
 
 terminal::~terminal() noexcept{
-  for(int i=0; i < fils; ++i){
-    for(int j=0; j < plac; ++j){
-      for(int l=0; l < alt; ++l){
+  for(unsigned int i=0; i < fils; ++i){
+    for(unsigned int j=0; j < plac; ++j){
+      for(unsigned int l=0; l < alt; ++l){
         delete magatzem[i][j][l];
       }
       delete[] magatzem[i][j];
@@ -108,33 +91,46 @@ terminal::~terminal() noexcept{
 
 
 void terminal::insereix_contenidor(const contenidor &c){
-  if(cat.existeix(c.matricula)) throw error(MatriculaDuplicada);
-  if(est == FIRST_FIT){
+  if(cat.existeix(c.matricula())) throw error(MatriculaDuplicada);
+  if(est == estrategia::FIRST_FIT){
     ubicacio ubi = inserir_firstFit(c.longitud());
     Valor v(ubi,c.longitud());
     cat.assig(c.matricula(), v);
-    
-    if(ubi.filera() == -1){
+    if(ubi.filera() > -1 and ubi.placa() > -1 and ubi.pis() > -1){
+      contenidor *cont = new contenidor(c);
+      for(int i=ubi.placa(); i < ubi.placa() + c.longitud()/10; ++ i) magatzem[ubi.filera()][i][ubi.pis()] = cont;
+      ++ops_gru;
+    } else if(ubi.filera() == -1 and ubi.placa() == 0 and ubi.pis() == 0){
       area_esp.push_back(c);
-      ++ops_gru;
-    } else {
-      magatzem[ubi.filera()][ubi.placa()][ubi.pis()] = new contenidor(c);
-      ++ops_gru;
     }
+    reinserir_a_magatzem();
   } 
 }
 
 
-void terminal::retira_contenidor(const string &m){}
-
+void terminal::retira_contenidor(const string &m){
+  Valor v = cat[m];
+  cat.elimina(m);
+  if(v.f == -1){
+    for (auto it = area_esp.begin(); it != area_esp.end(); ++it) {
+      if (it->matricula() == m) {
+        area_esp.erase(it);
+        return;
+      }
+    }
+  } else {
+    retirar_de_magatzem(v);/*for(int i=v.p; i < v.p+v.mida/10; ++i) delete magatzem[v.f][v.p][v.a];*/
+    reinserir_a_magatzem();
+  }
+}
 
 
 ubicacio terminal::on(const string &m) const noexcept{
-  return cat[m].ubi();
+  return ubicacio(cat[m].f, cat[m].p, cat[m].a);
 }
 
 nat terminal::longitud(const string &m) const{
-  return cat[m].mida();
+  return cat[m].mida;
 }
 
 
@@ -148,12 +144,12 @@ void terminal::contenidor_ocupa(const ubicacio &u, string &m) const{
 nat terminal::fragmentacio() const noexcept{
   nat frag = 0;
   nat cont = 0;
-  for(int i=0; i < fils; ++i){
-    for(int j=0; j < plac; ++j){
-      for(int l=0; l < alt; ++l){
+  for(unsigned int i=0; i < fils; ++i){
+    for(unsigned int j=0; j < plac; ++j){
+      for(unsigned int l=0; l < alt; ++l){
         if(magatzem[i][l][j] == nullptr){
           if(j == 0) ++cont;
-          if(magatzem[i][l][j-1] != nullptr) ++cont;
+          else if(magatzem[i][l][j-1] != nullptr) ++cont;
         } else {
           if(cont == 1) ++frag;
           cont = 0;
@@ -165,10 +161,10 @@ nat terminal::fragmentacio() const noexcept{
 }
 
 nat terminal::ops_grua() const noexcept{
-  return ops_grua;
+  return ops_gru;
 }
 
-void terminal::area_espera(list<string> &l) const noexcept;
+void terminal::area_espera(list<string> &l) const noexcept{}
 
 
 nat terminal::num_fileres() const noexcept{
@@ -183,7 +179,7 @@ nat terminal::num_pisos() const noexcept{
   return alt;
 }
 
-estrategia terminal::quina_estrategia() const noexcept{
+terminal::estrategia terminal::quina_estrategia() const noexcept{
   return est;
 }
 
@@ -195,14 +191,14 @@ static constexpr int MatriculaDuplicada  = 44;
 static constexpr int MatriculaInexistent = 45;
 static constexpr int UbicacioNoMagatzem  = 46;
 
-ubicacio terminal::insertar_firstFit(nat mida){
+ubicacio terminal::inserir_firstFit(nat mida){
   nat cont = 0, aux = 1;
-  for(int i=0; i < fils; ++i){
-    for(int l=0; l < alt; ++l){
-      for(int j=0; j < plac; ++j){
+  for(unsigned int i=0; i < fils; ++i){
+    for(unsigned int l=0; l < alt; ++l){
+      for(unsigned int j=0; j < plac; ++j){
         if(magatzem[i][j][l] == nullptr and (l == 0 or magatzem[i][l-1][j] != nullptr)){
           ++cont;
-          if(cont == mida/10) return ubicacio(i, j-mida/10,l);
+          if(cont == mida/10) return ubicacio(i, j-(aux-1),l);
           ++aux;
         } 
         else if(l == alt or magatzem[i][j][l] == nullptr){
@@ -211,7 +207,7 @@ ubicacio terminal::insertar_firstFit(nat mida){
           l = 0;
           aux = 0;
         } 
-        else if(aux = mida/10){
+        else if(aux == mida/10){
           j -= aux;
           ++l;
           aux = 0;
@@ -223,4 +219,36 @@ ubicacio terminal::insertar_firstFit(nat mida){
     }
   }
   return ubicacio(-1, 0, 0);
+}
+
+
+void terminal::retirar_de_magatzem(Valor v){
+  for(int j=v.p; j < v.p+v.mida/10; ++j){
+    if(magatzem[v.f][v.p][v.a+1] != nullptr){
+      moure_a_area_espera(*magatzem[v.f][v.p][v.a+1]);
+      Valor val(ubicacio(-1, 0, 0), magatzem[v.f][v.p][v.a+1]->longitud());
+      cat.assig(magatzem[v.f][v.p][v.a+1]->matricula(), val);
+      delete magatzem[v.f][v.p][v.a+1];
+    }
+  }
+  cat.elimina(magatzem[v.f][v.p][v.a]->matricula());
+  delete magatzem[v.f][v.p][v.a];
+  ++ops_gru;
+}
+
+void terminal::moure_a_area_espera(const contenidor& c){
+  area_esp.push_back(c);
+  ++ops_gru;
+}
+
+void terminal::reinserir_a_magatzem(){
+  for(auto it=area_esp.end(); it != area_esp.begin(); --it){
+    ubicacio u = inserir_firstFit(it->longitud());
+    if(u.filera() > -1 and u.placa() > -1 and u.pis() > -1){
+      contenidor *cont = new contenidor(*it);
+      for(int i=u.placa(); i < u.placa() + it->longitud()/10; ++ i) magatzem[u.filera()][i][u.pis()] = cont;
+      ++ops_gru;
+      area_esp.erase(it);
+    }
+  }
 }

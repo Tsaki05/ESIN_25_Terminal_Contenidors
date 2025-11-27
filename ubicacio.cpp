@@ -20,7 +20,7 @@ ubicacio& ubicacio::operator=(const ubicacio& u){
 	fila = u.fila;
 	plasa = u.plasa;
 	alsada = u.alsada;
-	return this;
+	return *this;
 }
 
 ubicacio::~ubicacio() noexcept{}

@@ -1,12 +1,3 @@
-/*
-#include "ubicacio.hpp"
-
-Struct Value{
-  Ubicacio ubi;
-  nat mida;
-};
-*/
-
 struct node{
     string clau;
     Valor val;
@@ -18,4 +9,4 @@ node **cat;
 nat ocupats = 0;
 nat mida_taula;
 
-nat funcio_hash(const string& clau);
+nat funcio_hash(const string& clau) const;

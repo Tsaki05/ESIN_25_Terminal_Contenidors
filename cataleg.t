@@ -18,7 +18,7 @@ cataleg<Valor>::cataleg(const cataleg& c){
         cat[i] = nullptr;
         node* aux = cat[i];
         node* aux2;
-        node*aux_c = c[i];
+        node* aux_c = c.cat[i];
         if(aux_c != nullptr){
 	aux = new node;
 	aux->clau = aux_c->clau;
@@ -58,7 +58,7 @@ cataleg<Valor>& cataleg<Valor>::operator=(const cataleg& c){
 	cat[i] = nullptr;
 	node* aux = cat[i];
 	node* aux2;
-	node*aux_c = c[i];
+	node*aux_c = c.cat[i];
 	if(aux_c != nullptr){
 	    aux = new node;
 	    aux->clau = aux_c->clau;
@@ -97,13 +97,14 @@ void cataleg<Valor>::assig(const string &k, const Valor &v){
     nat pos = funcio_hash(k);
     node* act = cat[pos];
     node* ant = act;
-    node* post = act->seg;
+    node* post = act;
+    if(post != nullptr) post = post->seg;
     while(act != nullptr and act->clau < k){
         ant = act;
         act = post;
         if(post != nullptr) post = post->seg;
     }
-    if(act->clau == k){
+    if(act != nullptr and act->clau == k){
         act->val = v;
     } else {
         if(ant == nullptr){
@@ -113,7 +114,7 @@ void cataleg<Valor>::assig(const string &k, const Valor &v){
 	cat[pos]->seg = nullptr;
         }
         else if(act == post){
-	act = new node;
+	act = new node();
 	act->clau = k;
 	act->val = v;
 	act->seg = nullptr;
@@ -178,7 +179,7 @@ nat cataleg<Valor>::quants() const noexcept{
 }
 
 template <typename Valor>
-nat cataleg<Valor>::funcio_hash(const string& clau){
+nat cataleg<Valor>::funcio_hash(const string& clau) const {
     nat num = 0;
     int i=1;
     for(char c:clau){

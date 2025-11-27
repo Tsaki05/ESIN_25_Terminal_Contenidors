@@ -1,6 +1,16 @@
 struct Valor{
-    ubicacio ubi;
+    int f=-1, p=-1, a=-1;
     nat mida;
+    
+    Valor(const ubicacio& u, nat m) :  mida(m) { f=u.filera(); p=u.placa(); a=u.pis();}
+    Valor(){}
+    Valor& operator=(const Valor& v){
+        f = v.f;
+        p = v.p;
+        a = v.a;
+        mida = v.mida;
+        return *this;
+    }
 };
 
 nat fils;
@@ -12,10 +22,13 @@ nat ops_gru;
 
 cataleg<Valor> cat;
 
-contenidor ***magatzem;
+contenidor ****magatzem;
 
 list<contenidor> area_esp;
 
-ubicacio inserir_firstFit(const contenidor& c);
+ubicacio inserir_firstFit(nat mida);
+void retirar_de_magatzem(Valor v);
 
+void moure_a_area_espera(const contenidor& c);
+void reinserir_a_magatzem();
 
