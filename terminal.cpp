@@ -110,19 +110,21 @@ void terminal::insereix_contenidor(const contenidor &c){
 
 
 void terminal::retira_contenidor(const string &m){
-  if(!cat.existeix(m)) throw error(MatriculaInexistent);
-  Valor v = cat[m];
-  cat.elimina(m);
-  if(v.f == -1){
-    for (auto it = area_esp.begin(); it != area_esp.end(); ++it) {
-      if (it->matricula() == m) {
-        area_esp.erase(it);
-        return;
+  if(!cat.existeix(m)) throw error(MatriculaInexistent); 
+  else{
+    Valor v = cat[m];
+    cat.elimina(m);
+    if(v.f == -1){
+      for (auto it = area_esp.begin(); it != area_esp.end(); ++it) {
+        if (it->matricula() == m) {
+          area_esp.erase(it);
+          return;
+        }
       }
+    } else {
+      retirar_de_magatzem(v);
+      reinserir_a_magatzem();std::cout << "aqui\n";
     }
-  } else {
-    retirar_de_magatzem(v);
-    reinserir_a_magatzem();
   }
 }
 
@@ -234,7 +236,7 @@ ubicacio terminal::inserir_firstFit(nat mida){
  
 
 void terminal::retirar_de_magatzem(Valor v){
-  for(int j=v.p; j < v.p+v.mida/10; ++j){
+  for(int j=v.p; j < v.p+v.mida/10; ++j){std::cout << "llega\n";  
     if(v.a < alt-1 and magatzem[v.f][j][v.a+1] != nullptr){
      moure_a_area_espera(*magatzem[v.f][j][v.a+1]);
     }
@@ -275,6 +277,8 @@ void terminal::reinserir_a_magatzem(){
     if(u.filera() > -1 and u.placa() > -1 and u.pis() > -1){
       contenidor *cont = new contenidor(*it);
       for(int j=u.placa(); j < u.placa() + it->longitud()/10; ++j) magatzem[u.filera()][j][u.pis()] = cont;
+      Valor v(ubicacio(u.filera(), u.placa(), u.pis()), cont->longitud());
+      cat.assig(cont->matricula(),v);
       auto it_aux = it;
       --it;
       area_esp.erase(it_aux);

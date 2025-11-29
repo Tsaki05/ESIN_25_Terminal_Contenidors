@@ -1,16 +1,18 @@
-i A 30
-i B 20
-i C 30
-i D 10
-i E 10
-i F 30
-i G 10
-i H 20
+i A 3
+i B 2
+i C 3
+i D 1
+i E 1
+i F 3
+i G 1
+i H 2
 m   
 r A
 m
-r E
-r C
+r E 
+m
+r C m
 i I 1
 i J 3
 i K 2
+m   

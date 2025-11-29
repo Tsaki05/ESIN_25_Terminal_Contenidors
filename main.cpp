@@ -19,7 +19,7 @@ void mostrar_terminal(const terminal& t){
   cout << "]  ";
   
   cout << "   Fragmentació: " << t.fragmentacio();
-  cout << "      Ops_grua: " << t.ops_grua() << endl;
+  cout << "      Ops_grua: " << t.ops_grua() << endl << endl;
   
   int fils = t.num_fileres(), placs = t.num_places(), pis = t.num_pisos();
   for(int i=0; i < fils; ++i){
@@ -56,7 +56,7 @@ int main() {
                 cin >> m;
                 cout << "inrodueix mida: ";
                 cin >> mida;
-                contenidor c(m, mida);
+                contenidor c(m, mida*10);
                 t.insereix_contenidor(c);
                 cout << "Contenidor Insertat: " << m << endl;
                 cout << "mida: " << t.longitud(m) << endl;
@@ -67,6 +67,7 @@ int main() {
                 cout << "Matricula a eliminar: ";
                 string m;
                 cin >> m;
+                cout << m << endl;
                 t.retira_contenidor(m);
                 cout << "Contenidor retirat" << endl;
             }
