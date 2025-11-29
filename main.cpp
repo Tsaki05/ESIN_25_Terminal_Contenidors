@@ -4,6 +4,23 @@ using namespace std;
 
 
 void mostrar_terminal(const terminal& t){
+  
+   list<string> a_esp;
+  t.area_espera(a_esp); 
+  cout << "Area espera: [";
+  auto it = a_esp.begin();
+  if(it != a_esp.end()){
+    cout << *it;
+    ++it;
+  }
+  for(; it != a_esp.end();++it){
+    cout << ", " << *it;
+  }
+  cout << "]  ";
+  
+  cout << "   Fragmentació: " << t.fragmentacio();
+  cout << "      Ops_grua: " << t.ops_grua() << endl;
+  
   int fils = t.num_fileres(), placs = t.num_places(), pis = t.num_pisos();
   for(int i=0; i < fils; ++i){
     for(int l=pis-1; l >= 0; --l){

@@ -119,9 +119,9 @@ void terminal::retira_contenidor(const string &m){
         return;
       }
     }
-  } else {std::cout << "else\n";
+  } else {
     retirar_de_magatzem(v);
-    reinserir_a_magatzem();
+    reinserir_a_magatzem();std::cout << "elseee\n";
   }
 }
 
@@ -229,21 +229,21 @@ ubicacio terminal::inserir_firstFit(nat mida){
     }
   }
   return ubicacio(-1, 0, 0);
-}
+} 
  
 
 void terminal::retirar_de_magatzem(Valor v){
-  for(int j=v.p; j < v.p+v.mida/10; ++j){std::cout << "for\n";
-    if(v.a < alt-1 and magatzem[v.f][j][v.a+1] != nullptr){std::cout << magatzem[v.f][j][v.a+1]->matricula() << " dentro_if\n";
-     std::cout << "antes mou2\n"; moure_a_area_espera(*magatzem[v.f][j][v.a+1]);
-    }std::cout << " pos_if\n";
-  }std::cout << magatzem[v.f][v.p][v.a]->matricula()<< " fuera_for\n";
-  cat.elimina(magatzem[v.f][v.p][v.a]->matricula());std::cout << "despuessss\n";
+  for(int j=v.p; j < v.p+v.mida/10; ++j){
+    if(v.a < alt-1 and magatzem[v.f][j][v.a+1] != nullptr){
+     moure_a_area_espera(*magatzem[v.f][j][v.a+1]);
+    }
+  }
+  cat.elimina(magatzem[v.f][v.p][v.a]->matricula());
   for(int j=v.p; j < v.p+v.mida/10; ++j){
     magatzem[v.f][j][v.a] = nullptr;
   }
   delete magatzem[v.f][v.p][v.a];
-  ++ops_gru;std::cout << "deeespuessss\n";
+  ++ops_gru;
 }
 
 void terminal::moure_a_area_espera(const contenidor& c){
@@ -261,18 +261,23 @@ void terminal::moure_a_area_espera(const contenidor& c){
     magatzem[v.f][j][v.a] = nullptr;
   }
   delete magatzem[v.f][v.p][v.a];
-  ++ops_gru;std::cout << "no_parece\n";
+  ++ops_gru;
 }
 
 void terminal::reinserir_a_magatzem(){
-
-  for(auto it=area_esp.end(); it != area_esp.begin(); --it){
+  auto it=area_esp.end();
+  --it;
+  auto aux = area_esp.begin();
+  --aux;
+  while(it != aux){ 
     ubicacio u = inserir_firstFit(it->longitud());
     if(u.filera() > -1 and u.placa() > -1 and u.pis() > -1){
       contenidor *cont = new contenidor(*it);
-      for(int i=u.placa(); i < u.placa() + it->longitud()/10; ++ i) magatzem[u.filera()][i][u.pis()] = cont;
+      for(int j=u.placa(); j < u.placa() + it->longitud()/10; ++j) magatzem[u.filera()][j][u.pis()] = cont;
+      auto it_aux = it;
+      --it;
+      area_esp.erase(it_aux);
       ++ops_gru;
-      area_esp.erase(it);
-    }
+    } else --it;
   }
 }

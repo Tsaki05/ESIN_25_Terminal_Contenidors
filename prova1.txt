@@ -9,3 +9,8 @@ i H 20
 m   
 r A
 m
+r E
+r C
+i I 1
+i J 3
+i K 2

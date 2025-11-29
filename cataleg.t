@@ -136,8 +136,8 @@ void cataleg<Valor>::elimina(const string &k){
         ant = act;
         act = post;
         if(post != nullptr) post = post->seg;
-    }std::cout << "antes\n";
-    if(act == nullptr or act->clau != k) throw error(ClauInexistent);std::cout << "despues\n";
+    }
+    //if(act == nullptr or act->clau != k) throw error(ClauInexistent);std::cout << "despues\n";
     if(ant == act){
         cat[pos] = post;
     }
