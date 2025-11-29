@@ -110,6 +110,7 @@ void terminal::insereix_contenidor(const contenidor &c){
 
 
 void terminal::retira_contenidor(const string &m){
+  if(!cat.existeix(m)) throw error(MatriculaInexistent);
   Valor v = cat[m];
   cat.elimina(m);
   if(v.f == -1){
@@ -121,7 +122,7 @@ void terminal::retira_contenidor(const string &m){
     }
   } else {
     retirar_de_magatzem(v);
-    reinserir_a_magatzem();std::cout << "elseee\n";
+    reinserir_a_magatzem();
   }
 }
 
