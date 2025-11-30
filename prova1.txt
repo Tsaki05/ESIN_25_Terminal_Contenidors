@@ -3,7 +3,7 @@ i B 2
 i C 3 
 i D 1 
 i E 1 
-i F 3
+i F 3 
 i G 1
 i H 2
 m   

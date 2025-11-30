@@ -29,8 +29,8 @@ list<contenidor> area_esp;
 ubicacio inserir_firstFit(nat mida);
 ubicacio inserir_lliure(nat mida);
 
-void retirar_de_magatzem(Valor v, bool lliure);
+void retirar_de_magatzem(Valor v);
 
-void moure_a_area_espera(const contenidor& c, bool lliure);
+void moure_a_area_espera(const contenidor& c);
 void reinserir_a_magatzem();
 

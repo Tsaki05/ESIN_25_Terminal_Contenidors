@@ -116,7 +116,7 @@ void terminal::insereix_contenidor(const contenidor &c){
       ++ops_gru;
     } else if(ubi.filera() == -1 and ubi.placa() == 0 and ubi.pis() == 0){
       auto it = area_esp.begin();
-      while(it != area_esp.end() and c.longitud() < it->longitud()){
+      while(it != area_esp.end() and c.longitud() > it->longitud()){
         ++it;
       }
       area_esp.insert(it, c);
@@ -140,8 +140,7 @@ void terminal::retira_contenidor(const string &m){
         }
       }
     } else {
-      if(est == estrategia::FIRST_FIT) retirar_de_magatzem(v,false);
-      else if(est == estrategia::LLIURE) retirar_de_magatzem(v,true);
+      retirar_de_magatzem(v);
       reinserir_a_magatzem();
     }
   }
@@ -149,7 +148,8 @@ void terminal::retira_contenidor(const string &m){
 
 
 ubicacio terminal::on(const string &m) const noexcept{
-  return ubicacio(cat[m].f, cat[m].p, cat[m].a);
+  Valor v = cat[m];
+  return ubicacio(v.f, v.p, v.a);
 }
 
 nat terminal::longitud(const string &m) const{
@@ -256,22 +256,25 @@ ubicacio terminal::inserir_firstFit(nat mida){
  
  
 ubicacio terminal::inserir_lliure(nat mida){
-  nat cont = 0;
-  nat bestm = 0;
+  int cont = 0;
+  int bestm = 0;
   ubicacio u(-1, 0, 0);
   bool sortir = false;
-  for(unsigned int i=0; !sortir and i < fils; ++i){
-    for(unsigned int j=0; !sortir and j < plac; ++j){
-      for(unsigned int l=0; !sortir and l < alt; ++l){
+  for(int i=0; !sortir and i < fils; ++i){
+    for(int j=0; !sortir and j < plac; ++j){
+      for(int l=0; !sortir and l < alt; ++l){
         while(j+cont < plac and magatzem[i][j+cont][l] == nullptr){
-          if(l == 0 or magatzem[i][j+cont][l-1] != nullptr) ++cont; 
+          if(l == 0 or magatzem[i][j+cont][l-1] != nullptr)++cont; 
           else break;
         }
-        while(j-cont <= 0 and magatzem[i][j-cont][l] == nullptr){
-          if(l == 0 or magatzem[i][j-cont][l-1] != nullptr) ++cont; 
-          else break;
-        }
-        if(bestm == 0 or (cont >= mida/10 and (cont < bestm or (cont == bestm and u > ubicacio(i,j,l))))){
+        int aux = 1;
+        while(j-aux >= 0 and magatzem[i][j-aux][l] == nullptr){
+          if(l == 0 or magatzem[i][j-aux][l-1] != nullptr){
+            ++cont;
+            ++aux;
+          } else break;
+        } 
+        if((bestm == 0 and cont >= mida/10) or (cont >= mida/10 and (cont < bestm or (cont == bestm and u > ubicacio(i,j,l))))){
           u = ubicacio(i, j, l);
           bestm = cont;
         }
@@ -292,10 +295,10 @@ ubicacio terminal::inserir_lliure(nat mida){
 }
  
 
-void terminal::retirar_de_magatzem(Valor v, bool lliure){
+void terminal::retirar_de_magatzem(Valor v){
   for(int j=v.p; j < v.p+v.mida/10; ++j){  
     if(v.a < alt-1 and magatzem[v.f][j][v.a+1] != nullptr){
-     moure_a_area_espera(*magatzem[v.f][j][v.a+1], lliure);
+     moure_a_area_espera(*magatzem[v.f][j][v.a+1]);
     }
   }
   cat.elimina(magatzem[v.f][v.p][v.a]->matricula());
@@ -308,22 +311,22 @@ void terminal::retirar_de_magatzem(Valor v, bool lliure){
 
 
 
-void terminal::moure_a_area_espera(const contenidor& c, bool lliure){
+void terminal::moure_a_area_espera(const contenidor& c){
   Valor v = cat[c.matricula()];
   for(int j=v.p; j < v.p+c.longitud()/10; ++j){
     if(v.a < alt-1 and magatzem[v.f][j][v.a+1] != nullptr){ 
-      moure_a_area_espera(*magatzem[v.f][j][v.a+1], lliure);
+      moure_a_area_espera(*magatzem[v.f][j][v.a+1]);
     }
   }
-  if(lliure){
+  if(est == estrategia::LLIURE){
     auto it = area_esp.begin();
-    while(it != area_esp.end() and c.longitud() < it->longitud()){
+    while(it != area_esp.end() and c.longitud() > it->longitud()){
       ++it;
     }
     area_esp.insert(it, c);
-  } else area_esp.push_back(c);std::cout << magatzem[v.f][v.p][v.a]->matricula() << "aqui\n";
-  Valor val(ubicacio(-1, 0, 0), magatzem[v.f][v.p][v.a]->longitud());std::cout << magatzem[v.f][v.p][v.a]->matricula() << "antes\n";
-  cat.assig(magatzem[v.f][v.p][v.a]->matricula(), val);
+  } else if(est == estrategia::FIRST_FIT)area_esp.push_back(c);
+  Valor val(ubicacio(-1, 0, 0), c.longitud());
+  cat.assig(c.matricula(), val);
   for(int j=v.p; j < v.p+v.mida/10; ++j){
     magatzem[v.f][j][v.a] = nullptr;
   }
@@ -338,7 +341,9 @@ void terminal::reinserir_a_magatzem(){
   auto aux = area_esp.begin();
   --aux;
   while(it != aux){ 
-    ubicacio u = inserir_firstFit(it->longitud());
+    ubicacio u(-1,-1,-1); std::cout << "mar: " << it->matricula() << " \n";
+    if(est == estrategia::FIRST_FIT) u = inserir_firstFit(it->longitud());
+    else if(est == estrategia::LLIURE) u = inserir_lliure(it->longitud());
     if(u.filera() > -1 and u.placa() > -1 and u.pis() > -1){
       contenidor *cont = new contenidor(*it);
       for(int j=u.placa(); j < u.placa() + it->longitud()/10; ++j) magatzem[u.filera()][j][u.pis()] = cont;

@@ -29,6 +29,7 @@ void mostrar_terminal(const terminal& t){
         string m;
         t.contenidor_ocupa(ubicacio(i,j,l), m);
         cout << " " << m;
+        if(m == "") cout << " ";
       }
       cout << endl;
     }
