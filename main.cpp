@@ -42,7 +42,7 @@ int main() {
     string inst;
     cout << "instruccio: ";
     try {
-    terminal::estrategia e = terminal::estrategia::FIRST_FIT;
+    terminal::estrategia e = terminal::estrategia::LLIURE;
     terminal t(1, 6, 3, e);
     while (cin >> inst) {
         
