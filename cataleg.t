@@ -83,7 +83,7 @@ cataleg<Valor>::~cataleg() noexcept{
     for(int i = 0; i < mida_taula; ++i) {
         node* act = cat[i];
         while (act != nullptr) {
-	node* aux = act->seg;
+	node* aux = act->seg;std::cout << i << " " << " aqui no llega\n";
 	delete act;
 	act = aux;
         }
@@ -97,13 +97,11 @@ void cataleg<Valor>::assig(const string &k, const Valor &v){
     nat pos = funcio_hash(k);
     node* act = cat[pos];
     node* ant = act;
-    node* post = act;
-    if(post != nullptr) post = post->seg;
     while(act != nullptr and act->clau < k){
         ant = act;
-        act = post;
-        if(post != nullptr) post = post->seg;
+        act = act->seg;
     }
+ 
     if(act != nullptr and act->clau == k){
         act->val = v;
     } else {
@@ -113,12 +111,18 @@ void cataleg<Valor>::assig(const string &k, const Valor &v){
 	cat[pos]->val = v;
 	cat[pos]->seg = nullptr;
         }
-        else if(act == post){
-	act = new node();
+        else if(act == nullptr){
+	act = new node;
 	act->clau = k;
 	act->val = v;
 	act->seg = nullptr;
 	ant->seg = act;
+        } else {
+	node* aux = new node;
+	aux->clau = k;
+	aux->val = v;
+	ant->seg = aux;
+	aux->seg = act;
         }
         ++ocupats;
     }
@@ -128,6 +132,7 @@ template <typename Valor>
 void cataleg<Valor>::elimina(const string &k){
     if(k.length() == 0) throw error(ClauStringBuit);
     nat pos = funcio_hash(k);
+    if(mida_taula == 0) throw error(ClauInexistent);
     node* act = cat[pos];
     node* ant = act;
     node* post = act;
@@ -137,6 +142,7 @@ void cataleg<Valor>::elimina(const string &k){
         act = post;
         if(post != nullptr) post = post->seg;
     }
+    if(act == nullptr or act->clau != k) throw error(ClauInexistent);
     if(ant == act){
         cat[pos] = post;
     }
@@ -144,17 +150,18 @@ void cataleg<Valor>::elimina(const string &k){
         ant->seg = post;
     }    
     delete act;
-    
+    --ocupats;
 }
 
 template <typename Valor>
 bool cataleg<Valor>::existeix(const string &k) const noexcept{
     if(k.length() == 0) throw error(ClauStringBuit);
     nat pos = funcio_hash(k);
+    if(mida_taula == 0) return false;
     node* aux = cat[pos];
     while(aux != nullptr and aux->clau < k){
         aux = aux->seg;
-    }
+    }   
     if(aux == nullptr or aux->clau != k) return false;
     return true;
 }
@@ -163,6 +170,7 @@ template <typename Valor>
 Valor cataleg<Valor>::operator[](const string &k) const{
     if(k.length() == 0) throw error(ClauStringBuit);
     nat pos = funcio_hash(k);
+    if(mida_taula == 0) throw error(ClauInexistent);
     node* aux = cat[pos];
     while(aux != nullptr and aux->clau < k){
         aux = aux->seg;
@@ -177,13 +185,13 @@ nat cataleg<Valor>::quants() const noexcept{
 }
 
 template <typename Valor>
-nat cataleg<Valor>::funcio_hash(const string& clau) const {
+nat cataleg<Valor>::funcio_hash(const string& clau) const { 
     nat num = 0;
-    int i=1;
-    for(char c:clau){
-        num += int(c)*i;
-        ++i;
+    for(int i=0; i < clau.length(); ++i){
+        num += int(clau[i])*(i+1);
     }
-    return num%mida_taula;
+    
+    if(mida_taula != 0) num = num%mida_taula;
+    return num;
 }
 

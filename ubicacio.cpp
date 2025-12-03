@@ -1,7 +1,7 @@
 #include "ubicacio.hpp"
 
 ubicacio::ubicacio(int i, int j, int k){
-  if((i > -1 and j > -1 and k > -1) or (i >= -1 and j >= -1 and k >= -1)){ 
+  if((i > -1 and j > -1 and k > -1) or (i == -1 and (j == -1 or j == 0) and (k == -1 or k == 0))){ 
     fila = i;
     plasa = j;
     alsada = k;

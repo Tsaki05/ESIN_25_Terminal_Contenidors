@@ -102,7 +102,6 @@ void terminal::insereix_contenidor(const contenidor &c){
       ++ops_gru;
     } else if(ubi.filera() == -1 and ubi.placa() == 0 and ubi.pis() == 0){
       area_esp.push_back(c);
-      std::cout << c.matricula() << " inserit a area d'espera\n";
     }
     reinserir_a_magatzem();
   }
@@ -120,7 +119,6 @@ void terminal::insereix_contenidor(const contenidor &c){
         ++it;
       }
       area_esp.insert(it, c);
-      std::cout << c.matricula() << " inserit a area d'espera\n";
     }
     reinserir_a_magatzem();
   }
@@ -341,7 +339,7 @@ void terminal::reinserir_a_magatzem(){
   auto aux = area_esp.begin();
   --aux;
   while(it != aux){ 
-    ubicacio u(-1,-1,-1); std::cout << "mar: " << it->matricula() << " \n";
+    ubicacio u(-1,-1,-1);
     if(est == estrategia::FIRST_FIT) u = inserir_firstFit(it->longitud());
     else if(est == estrategia::LLIURE) u = inserir_lliure(it->longitud());
     if(u.filera() > -1 and u.placa() > -1 and u.pis() > -1){

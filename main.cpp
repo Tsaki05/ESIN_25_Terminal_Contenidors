@@ -1,7 +1,7 @@
 #include <iostream>
 #include "terminal.hpp"
 using namespace std;
-
+ 
 
 void mostrar_terminal(const terminal& t){
   
