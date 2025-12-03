@@ -20,9 +20,9 @@ estrategia est;
 
 nat ops_gru;
 
-cataleg<Valor> cat;
-
 contenidor ****magatzem;
+
+cataleg<Valor> cat;
 
 list<contenidor> area_esp;
 

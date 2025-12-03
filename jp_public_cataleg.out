@@ -270,7 +270,7 @@ false
 2
 ##2
 #val HuCha1
-Error::cataleg:31:Clau inexistent.
+1
 ##1
 #val IuCha3
 3
@@ -283,7 +283,7 @@ Error::cataleg:31:Clau inexistent.
 true
 ##true
 #existeix HuCha1
-false
+true
 ##true
 #existeix IuCha3
 true
@@ -297,3 +297,49 @@ false
 ##3
 ###!
 #a42 destroy
+###!
+###!
+###!------------------------------
+###4.3 Clau assignada al final
+###!------------------------------
+###!
+#init a43 cataleg<int> 3
+###!
+#assig HuCha1 1
+#assig KuCha2 2
+#assig ZuCha3 3
+###!
+#val KuCha2
+2
+##2
+#val ZuCha3
+3
+##3
+#val HuCha1
+1
+##1
+#val HuCha13
+Error::cataleg:31:Clau inexistent.
+##Error::cataleg:31:Clau inexistent.
+###!
+#existeix KuCha2
+true
+##true
+#existeix ZuCha3
+true
+##true
+#existeix HuCha1
+true
+##true
+#existeix HuCha13
+false
+##false
+###!
+#quants
+3
+##3
+###!
+#a43 destroy
+###!
+###!
+###!

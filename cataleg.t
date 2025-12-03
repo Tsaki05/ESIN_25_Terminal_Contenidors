@@ -83,7 +83,7 @@ cataleg<Valor>::~cataleg() noexcept{
     for(int i = 0; i < mida_taula; ++i) {
         node* act = cat[i];
         while (act != nullptr) {
-	node* aux = act->seg;std::cout << i << " " << " aqui no llega\n";
+	node* aux = act->seg;
 	delete act;
 	act = aux;
         }
@@ -96,10 +96,13 @@ void cataleg<Valor>::assig(const string &k, const Valor &v){
     if(k.length() == 0) throw error(ClauStringBuit);
     nat pos = funcio_hash(k);
     node* act = cat[pos];
-    node* ant = act;
+    node* ant = nullptr;
+    node* post = act;
+    if(act != nullptr) post = act->seg;
     while(act != nullptr and act->clau < k){
         ant = act;
-        act = act->seg;
+        act = post;
+        if(post != nullptr) post = post->seg;
     }
  
     if(act != nullptr and act->clau == k){
@@ -109,15 +112,15 @@ void cataleg<Valor>::assig(const string &k, const Valor &v){
 	cat[pos] = new node;
 	cat[pos]->clau = k;
 	cat[pos]->val = v;
-	cat[pos]->seg = nullptr;
+	cat[pos]->seg = act;
         }
         else if(act == nullptr){
-	act = new node;
-	act->clau = k;
-	act->val = v;
-	act->seg = nullptr;
-	ant->seg = act;
-        } else {
+	node* aux = new node;
+	aux->clau = k;
+	aux->val = v;
+	aux->seg = nullptr;
+	ant->seg = aux;
+        } else {  
 	node* aux = new node;
 	aux->clau = k;
 	aux->val = v;
