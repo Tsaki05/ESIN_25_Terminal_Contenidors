@@ -1,3 +1,7 @@
+
+//pre: Valor ha de tenir mètodes de comparació i d'assignació
+//post: es crea un catàleg amb un nombre d’elements igual a 'numelems' i s’inicialitzen tots els elements del catàleg com a nuls
+//cost: lineal O(numelems), ja que es recorren tots els elements per inicialitzar-los
 template <typename Valor>
 cataleg<Valor>::cataleg(nat numelems){
     cat = new node* [numelems];
@@ -8,6 +12,9 @@ cataleg<Valor>::cataleg(nat numelems){
     }
 }
 
+//pre: cert
+//post: es crea un catàleg amb els mateixos elements que el catàleg 'c'
+//cost: lineal O(n + m) on 'n' és la mida de la taula i 'm' és el nombre total de nodes en totes les llistes.  
 template <typename Valor>
 cataleg<Valor>::cataleg(const cataleg& c){
     cat = new node* [c.mida_taula];
@@ -36,6 +43,9 @@ cataleg<Valor>::cataleg(const cataleg& c){
     }    
 }
 
+//pre: cert
+//post: es substitueix tot el catàleg actual pel catàleg 'c'
+//cost: lineal O(n + m) on 'n' és la mida de la taula actual i 'm' la suma de nodes del catàleg 'c'.
 template <typename Valor>
 cataleg<Valor>& cataleg<Valor>::operator=(const cataleg& c){
     if (this != &c) {
@@ -78,6 +88,9 @@ cataleg<Valor>& cataleg<Valor>::operator=(const cataleg& c){
     return *this;
 }
 
+//pre: cert
+//post: destrueix tots els elements del catàleg
+//cost: lineal O(n + m) on 'n' és la mida de la taula i 'm' el nombre total de nodes en totes les llistes.
 template <typename Valor>
 cataleg<Valor>::~cataleg() noexcept{
     for(int i = 0; i < mida_taula; ++i) {
@@ -91,6 +104,13 @@ cataleg<Valor>::~cataleg() noexcept{
     delete[] cat;
 }
 
+//pre: 'k' no és un string buit i 'v' és un tipus amb assignació
+//post: si la clau 'k' ja existia al catàleg se n’actualitza el valor; si no, s’hi afegeix un nou element
+/*
+cost: constant/lineal O(1) en promig 
+      o O(m) on 'm' és la longitud de la llista encadenada de la posició hash.
+      En el pitjor cas, tots els elements poden estar a la mateixa posició.
+*/
 template <typename Valor>
 void cataleg<Valor>::assig(const string &k, const Valor &v){
     if(k.length() == 0) throw error(ClauStringBuit);
@@ -131,6 +151,9 @@ void cataleg<Valor>::assig(const string &k, const Valor &v){
     }
 }
 
+//pre: 'k' és una clau no buida i existent al catàleg
+//post: s’elimina l’element amb clau 'k' del catàleg
+//cost: constant/lineal O(1) en promig o O(m) en cas pitjor on 'm' és la longitud de la llista encadenada de la posició hash.
 template <typename Valor>
 void cataleg<Valor>::elimina(const string &k){
     if(k.length() == 0) throw error(ClauStringBuit);
@@ -156,6 +179,9 @@ void cataleg<Valor>::elimina(const string &k){
     --ocupats;
 }
 
+//pre: 'k' és una clau no buida
+//post: retorna true si existeix un element amb clau igual a 'k' al catàleg i false en cas contrari.
+//cost: constant/lineal O(1) en promig o O(m) en cas pitjor on 'm' és la longitud de la llista encadenada de la posició hash.
 template <typename Valor>
 bool cataleg<Valor>::existeix(const string &k) const noexcept{
     if(k.length() == 0) throw error(ClauStringBuit);
@@ -169,6 +195,9 @@ bool cataleg<Valor>::existeix(const string &k) const noexcept{
     return true;
 }
 
+//pre: 'k' és una clau no buida i existent al catàleg
+//post: es retorna el valor de l’element amb clau igual a 'k'
+//cost: lineal O(m) on 'm' és la longitud de la llista encadenada de la posició hash.
 template <typename Valor>
 Valor cataleg<Valor>::operator[](const string &k) const{
     if(k.length() == 0) throw error(ClauStringBuit);
@@ -182,11 +211,17 @@ Valor cataleg<Valor>::operator[](const string &k) const{
     return aux->val;
 }
 
+//pre: cert
+//post: retorna el nombre d'elements del catàleg
+//cost: constant O(1)
 template <typename Valor>
 nat cataleg<Valor>::quants() const noexcept{
     return ocupats;
 }
 
+//pre: cert
+//post: donada una clau, calcula la posició de la taula hash que li correspon i la retorna
+//cost: lineal O(n), on 'n' és la mida de la clau
 template <typename Valor>
 nat cataleg<Valor>::funcio_hash(const string& clau) const { 
     nat num = 0;

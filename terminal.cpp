@@ -1,5 +1,8 @@
 #include "terminal.hpp"
 
+//pre: 'n' i 'm' diferents de '0', 'h' diferent de '0' i mes petit que HMAX i st pertany a {FIRST_FIT, LLIURE}
+//post: es crea un terminal buit amb mides (n x m x h) amb estrategia st i es recorre tot el terminal per a inicialitzar com a nul.
+//cost: exponencial O(n*m*h) recorre tot el terminal per posa a null totes les ubicacions.
 terminal::terminal(nat n, nat m, nat h, estrategia st): fils(n), plac(m), alt(h), est(st), ops_gru(0), cat(n * m * h + 10){
   if(n == 0) throw error(NumFileresIncorr);
   if(m == 0) throw error(NumPlacesIncorr);
@@ -18,6 +21,9 @@ terminal::terminal(nat n, nat m, nat h, estrategia st): fils(n), plac(m), alt(h)
   }
 }
 
+//pre: cert
+//post: es crea un terminal amb tots els elements i atributs del terminal 'b'.
+//cost: exponencial O(n*m*h) on 'n', 'm' i 'h' son les files, places i alçada del terminal 'b'.
 terminal::terminal(const terminal& b): fils(b.fils), plac(b.plac), alt(b.alt), est(b.est), ops_gru(b.ops_gru), cat(b.cat), area_esp(b.area_esp){
     magatzem = new contenidor***[fils];
     for(unsigned int i=0; i < fils; ++i){
@@ -35,6 +41,12 @@ terminal::terminal(const terminal& b): fils(b.fils), plac(b.plac), alt(b.alt), e
   
 }
 
+//pre: cert
+//post: es substitueixen tots els contenidors, el cataleg i la resta d'atributs del parametre implicit pels del terminal 'b'.
+/*
+cost: exponencial O(f*p*a+n*m*h) on 'f', 'p' i 'a' son les files, places i alçada del terminal del paràmetre implicit 
+      i 'n', 'm' i 'h' son les files, places i alçada del terminal 'b'.
+*/
 terminal& terminal::operator=(const terminal& b){
    if(this != &b){
     for(unsigned int i=0; i < fils; ++i){
@@ -80,6 +92,9 @@ terminal& terminal::operator=(const terminal& b){
   return *this;
 }
 
+//pre: cert
+//post: es destrueixen tots els elements del terminal
+//cost: exponencial O(fils*plac*alt) 
 terminal::~terminal() noexcept{
   for(int i=0; i < fils; ++i){
     for(int j=0; j < plac; ++j){
@@ -99,8 +114,9 @@ terminal::~terminal() noexcept{
   delete[] magatzem;
 }
 
-
-
+//pre: no hi ha un contenidor al terminal amb la mateixa matricula que 'c'.
+//post: s'inserta el contenidor 'c' al magatzem o a l'area d'espera en funció de l'estrategia est
+//cost: 
 void terminal::insereix_contenidor(const contenidor &c){
   if(cat.existeix(c.matricula())) throw error(MatriculaDuplicada);
   if(est == estrategia::FIRST_FIT){
