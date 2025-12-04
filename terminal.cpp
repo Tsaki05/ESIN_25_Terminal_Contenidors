@@ -280,7 +280,7 @@ ubicacio terminal::inserir_lliure(nat mida){
             ++aux;
           } else break;
         } 
-        if((bestm == 0 and cont >= mida/10) or (cont >= mida/10 and (l < u.pis() or (cont < bestm and u.pis() == l)))){
+        if((bestm == 0 and cont >= mida/10) or (cont >= mida/10 and (cont < bestm or (cont == bestm and u.pis() > l)))){
           u = ubicacio(i, j, l);
           bestm = cont;
         }

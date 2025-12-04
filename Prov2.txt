@@ -1,0 +1,51 @@
+set_memory 100000 1000000000
+
+init c00 contenidor A10 10
+init c01 contenidor A20 20
+init c02 contenidor A11 30
+init c03 contenidor A10 10
+init c04 contenidor A21 20
+init c05 contenidor A30 30
+init c06 contenidor B12 10
+init c07 contenidor B22 20
+init c08 contenidor B31 30
+init c09 contenidor J35 30
+init c10 contenidor C13 10
+init c11 contenidor C23 20
+init c12 contenidor C32 30
+init c13 contenidor D14 10
+init c14 contenidor D24 20
+init c15 contenidor D33 30
+init c16 contenidor E15 10
+init c17 contenidor E25 20
+init c18 contenidor E34 30
+init c19 contenidor F16 10
+init c20 contenidor F26 20
+#!
+init t terminal 2 10 3 LLIURE
+on c00
+mapa
+insereix_c c00
+mapa
+insereix_c c01
+mapa
+insereix_c c02
+mapa
+insereix_c c03
+mapa
+insereix_c c04
+mapa
+insereix_c c05
+mapa
+insereix_c c06
+mapa
+insereix_c c07
+mapa
+insereix_c c08
+mapa
+insereix_c c09
+mapa
+insereix_c c10
+mapa
+insereix_c c11
+mapa
