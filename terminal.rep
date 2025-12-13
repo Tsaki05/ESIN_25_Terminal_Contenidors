@@ -13,6 +13,21 @@ struct Valor{
     }
 };
 
+
+struct Forat {
+    nat filera;
+    nat placa;
+    nat pis;
+    nat mida; 
+
+    bool operator<(const Forat& other) const {
+        if(mida != other.mida) return mida < other.mida;
+        if(filera != other.filera) return filera < other.filera; 
+        if(pis != other.pis) return pis < other.pis;
+        return placa < other.placa;
+    }
+};
+
 nat fils;
 nat plac;
 nat alt;
@@ -25,6 +40,7 @@ contenidor ****magatzem;
 cataleg<Valor> cat;
 
 list<contenidor> area_esp;
+list<Forat> forats;
 
 ubicacio inserir_firstFit(nat mida);
 ubicacio inserir_lliure(nat mida);

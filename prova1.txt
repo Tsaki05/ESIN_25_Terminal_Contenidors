@@ -1,0 +1,19 @@
+i A 30 m
+i B 20 m
+i C 30 m
+i D 10 m
+i E 10 m
+i F 30 m
+i G 10 m
+i H 20 m
+m   
+r A
+m
+r E m
+r C m
+i I 10 m
+i J 30 m
+i K 20
+m
+ 
+m
