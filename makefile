@@ -8,9 +8,8 @@ SRCS_COMMON = terminal.cpp contenidor.cpp ubicacio.cpp
 
 # --- TRIA EL MAIN AQUÍ ---
 # Opcions:
-#   MAIN = driver_gestterm.cpp   # per provar amb jocs de prova
+   MAIN = driver_gestterm.cpp   # per provar amb jocs de prova
 #   MAIN = main.cpp              # per provar amb el teu main
-MAIN = main.cpp
 
 # Executable de sortida
 TARGET = gestterm

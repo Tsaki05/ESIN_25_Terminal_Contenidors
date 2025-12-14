@@ -200,15 +200,33 @@ bool cataleg<Valor>::existeix(const string &k) const noexcept{
 //cost: lineal O(m) on 'm' és la longitud de la llista encadenada de la posició hash.
 template <typename Valor>
 Valor cataleg<Valor>::operator[](const string &k) const{
-    if(k.length() == 0) throw error(ClauStringBuit);
-    nat pos = funcio_hash(k);
-    if(mida_taula == 0) throw error(ClauInexistent);
-    node* aux = cat[pos];
-    while(aux != nullptr and aux->clau < k){
-        aux = aux->seg;
+    //PROVA DE DISTRIUBUCIÓ DE LA FUNCIÓ HASH
+    if(k == "-1"){
+        int n=1;
+        node* r = nullptr;
+        for(int i=0; i < mida_taula; ++i){
+	std::cout << i+1 << "-   ";
+	node* a=cat[i];
+	while(a != nullptr){
+	    std::cout << "(" << n << ") " << a->clau << "    ";
+	    r = a;
+	    a = a->seg;
+	    ++n;
+	}
+	std::cout << "\n";
+        }
+        return r->val;
+    } else{
+        if(k.length() == 0) throw error(ClauStringBuit);
+        nat pos = funcio_hash(k);
+        if(mida_taula == 0) throw error(ClauInexistent);
+        node* aux = cat[pos];
+        while(aux != nullptr and aux->clau < k){
+	aux = aux->seg;
+        }
+        if(aux == nullptr or aux->clau != k) throw error(ClauInexistent);
+        return aux->val;
     }
-    if(aux == nullptr or aux->clau != k) throw error(ClauInexistent);
-    return aux->val;
 }
 
 //pre: cert
@@ -226,8 +244,12 @@ template <typename Valor>
 nat cataleg<Valor>::funcio_hash(const string& clau) const { 
     nat num = 0;
     for(int i=0; i < clau.length(); ++i){
-        num += int(clau[i])*(i+1);
+        num += int(clau[i])*((i+1)*(i+1));
+        num = num*3141592653;
     }
+    
+    num ^= num << 37;
+    num *= num >> 17;
     
     if(mida_taula != 0) num = num%mida_taula;
     return num;

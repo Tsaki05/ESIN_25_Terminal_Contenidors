@@ -1,5 +1,6 @@
 #include <iostream>
 #include "terminal.hpp"
+#include "cataleg.hpp"
 using namespace std;
  
 
@@ -37,7 +38,6 @@ void mostrar_terminal(const terminal& t){
   }
   nat n = t.num_fileres();
 }
-
 
 
 int main() {
@@ -125,3 +125,24 @@ int main() {
         cout << "\nExcepció desconeguda." << endl;
     }
 }
+/*
+#PROVA CATALEG
+int main() {
+  string inst;
+  int m;
+  cout << "Mida cataleg: ";
+  cin >> m;
+  cataleg<int> c(m);
+  while(cin >> inst){
+    if(inst == "i"){
+      string k;
+      cout << "clau: ";
+      cin >> k;
+      c.assig(k, 2); 
+    }
+    else if(inst == "m"){
+      cout << endl;
+      int a = c["-1"];
+    }
+  }
+}*/

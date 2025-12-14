@@ -1,0 +1,13 @@
+10
+
+i ABC
+i BCA
+i TOP
+i PAT
+i MGH
+i ACB
+i LSD
+i SEP
+i OLY
+i MEM
+m
