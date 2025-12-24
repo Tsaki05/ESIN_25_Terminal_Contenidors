@@ -14,7 +14,7 @@ cataleg<Valor>::cataleg(nat numelems){
 
 //pre: cert
 //post: es crea un catàleg amb els mateixos elements que el catàleg 'c'
-//cost: lineal O(n + m) on 'n' és la mida de la taula i 'm' és el nombre total de nodes en totes les llistes.  
+//cost: lineal O(n) on 'n' és la mida de la taula 
 template <typename Valor>
 cataleg<Valor>::cataleg(const cataleg& c){
     cat = new node* [c.mida_taula];
@@ -90,7 +90,7 @@ cataleg<Valor>& cataleg<Valor>::operator=(const cataleg& c){
 
 //pre: cert
 //post: destrueix tots els elements del catàleg
-//cost: lineal O(n + m) on 'n' és la mida de la taula i 'm' el nombre total de nodes en totes les llistes.
+//cost: lineal O(n) on 'n' és la mida de la taula.
 template <typename Valor>
 cataleg<Valor>::~cataleg() noexcept{
     for(int i = 0; i < mida_taula; ++i) {
@@ -119,28 +119,21 @@ void cataleg<Valor>::assig(const string &k, const Valor &v){
     node* ant = nullptr;
     node* post = act;
     if(act != nullptr) post = act->seg;
-    while(act != nullptr and act->clau < k){
+    while(act != nullptr and act->clau < k){ //busca la posició del node
         ant = act;
         act = post;
         if(post != nullptr) post = post->seg;
     }
  
-    if(act != nullptr and act->clau == k){
+    if(act != nullptr and act->clau == k){ //si l'element existeix al catàleg actualitza el seu valor.
         act->val = v;
     } else {
-        if(ant == nullptr){
+        if(ant == nullptr){ //la posició de la hash_table esta buida.
 	cat[pos] = new node;
 	cat[pos]->clau = k;
 	cat[pos]->val = v;
 	cat[pos]->seg = act;
-        }
-        else if(act == nullptr){
-	node* aux = new node;
-	aux->clau = k;
-	aux->val = v;
-	aux->seg = nullptr;
-	ant->seg = aux;
-        } else {  
+        } else {  //en cas de que hi hagin elements a la posició.
 	node* aux = new node;
 	aux->clau = k;
 	aux->val = v;
@@ -168,11 +161,11 @@ void cataleg<Valor>::elimina(const string &k){
         act = post;
         if(post != nullptr) post = post->seg;
     }
-    if(act == nullptr or act->clau != k) throw error(ClauInexistent);
-    if(ant == act){
-        cat[pos] = post;
+    if(act == nullptr or act->clau != k) throw error(ClauInexistent); //en cas que la clau no existeix
+    if(ant == act){ //en cas que la clau sigui la primera en la posició de la taula
+        cat[pos] = post; 
     }
-    else{
+    else{   //en cas que la clau no sigui la primera a la seva posició de la taula.
         ant->seg = post;
     }    
     delete act;
@@ -201,7 +194,7 @@ bool cataleg<Valor>::existeix(const string &k) const noexcept{
 template <typename Valor>
 Valor cataleg<Valor>::operator[](const string &k) const{
     //PROVA DE DISTRIUBUCIÓ DE LA FUNCIÓ HASH
-    if(k == "-1"){
+    if(k == "-1"){ //CAS PARTICULAR PER PROVES DE EFICIENCIA DE LA TAULA DE DISPERCIÓ.
         int n=1;
         node* r = nullptr;
         for(int i=0; i < mida_taula; ++i){
@@ -216,7 +209,7 @@ Valor cataleg<Valor>::operator[](const string &k) const{
 	std::cout << "\n";
         }
         return r->val;
-    } else{
+    } else{ //EXECUSIÓ REAL
         if(k.length() == 0) throw error(ClauStringBuit);
         nat pos = funcio_hash(k);
         if(mida_taula == 0) throw error(ClauInexistent);
@@ -254,4 +247,3 @@ nat cataleg<Valor>::funcio_hash(const string& clau) const {
     if(mida_taula != 0) num = num%mida_taula;
     return num;
 }
-
