@@ -5,7 +5,7 @@ struct node{
     node *seg;
 };
 
-node **cat;
+node **cat; //taula de dispersió de punters a nodes anclats per representar el cataleg
 nat ocupats = 0;
 nat mida_taula;
 
