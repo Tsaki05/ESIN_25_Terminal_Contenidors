@@ -11,7 +11,7 @@ struct Valor{
         mida = v.mida;
         return *this;
     }
-};
+};  //Valor per representar cada contenidor al catàleg, conte la posició al magatzem (o area espera) i la mida del contenidor.
 
 
 struct Forat {
@@ -26,7 +26,7 @@ struct Forat {
         if(pis != other.pis) return pis < other.pis;
         return placa < other.placa;
     }
-};
+}; //Representa els forats on es pot inserir un contenidor.
 
 nat fils;
 nat plac;
@@ -35,12 +35,12 @@ estrategia est;
 
 nat ops_gru;
 
-contenidor ****magatzem;
+contenidor ****magatzem;    //Magatzem es una matriu de tres dimensions de punters a contenidor.
 
-cataleg<Valor> cat;
+cataleg<Valor> cat;         //Cat és el catàleg que conté el valor de tots els contenidors que es troben al magatzem i/o area espera.
 
-list<contenidor> area_esp;
-list<Forat> forats;
+list<contenidor> area_esp;  //Area d'espera on es troben els contenidors que no s'han pogut inserir.
+list<Forat> forats;         //Es una llista ordenada en funció de la mida i la posició dels forats que hi han al magatzem.
 
 ubicacio inserir_firstFit(nat mida);
 ubicacio inserir_lliure(nat mida);
@@ -49,4 +49,3 @@ void retirar_de_magatzem(Valor v);
 
 void moure_a_area_espera(const contenidor& c);
 void reinserir_a_magatzem();
-
