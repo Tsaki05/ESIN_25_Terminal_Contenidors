@@ -1,0 +1,6 @@
+# Build output
+gestterm
+*.o
+
+# Test run results (regenerate with ./gestterm < X.in > X.res)
+*.res
